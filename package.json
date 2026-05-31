@@ -1,0 +1,18 @@
+{
+  "name": "auraquiz",
+  "version": "1.0.0",
+  "description": "AuraQuiz - AI-Powered Quiz Generator using Gemini API",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx -y live-server --port=3000 --entry-file=index.html"
+  },
+  "keywords": [
+    "quiz",
+    "gemini-api",
+    "ai-quiz",
+    "generator",
+    "javascript"
+  ],
+  "author": "",
+  "license": "ISC"
+}

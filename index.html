@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraQuiz – AI-Powered Quiz Generator</title>
+  <meta name="description" content="Generate custom interactive quizzes on any topic using Google Gemini AI. Track your score, review explanations, and build your knowledge.">
+  <link rel="stylesheet" href="style.css">
+  <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dark-theme">
+  <!-- Dynamic Gradient Background blobs -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i data-lucide="sparkles"></i>
+        </div>
+        <div class="logo-text">
+          <h1>AuraQuiz</h1>
+          <span>AI Quiz Engine</span>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <!-- Theme Toggle -->
+        <button id="theme-toggle-btn" class="icon-btn" title="Toggle Theme">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <i data-lucide="moon" class="moon-icon"></i>
+        </button>
+        
+        <!-- API Key Status Indicator -->
+        <button id="api-status-btn" class="api-status-badge key-not-set">
+          <i data-lucide="key-round"></i>
+          <span id="api-status-text">Set API Key</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- SCREEN 2: DASHBOARD (GENERATOR, STATS & HISTORY) -->
+      <section id="screen-dashboard" class="app-screen active">
+        <div class="dashboard-grid">
+          
+          <!-- Column 1: Generator Form -->
+          <div class="dashboard-column col-generator">
+            <!-- Unlocked Generator State -->
+            <div id="generator-unlocked-card" class="glass-card hide">
+              <div class="card-glow"></div>
+              <div class="card-header">
+                <i data-lucide="wand-2" class="header-icon"></i>
+                <h2>Quiz Generator</h2>
+              </div>
+              
+              <form id="generator-form">
+                <!-- Topic Input -->
+                <div class="input-group">
+                  <label for="topic-input">Quiz Topic / Subject</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="search" class="field-icon"></i>
+                    <input type="text" id="topic-input" placeholder="e.g., Quantum Mechanics, JavaScript, World War II" required>
+                  </div>
+                  <!-- Quick Topic Tags -->
+                  <div class="quick-tags">
+                    <button type="button" class="tag-btn">JavaScript</button>
+                    <button type="button" class="tag-btn">Astronomy</button>
+                    <button type="button" class="tag-btn">World History</button>
+                    <button type="button" class="tag-btn">Geography</button>
+                    <button type="button" class="tag-btn">Pop Culture</button>
+                  </div>
+                </div>
+
+                <!-- Difficulty Select -->
+                <div class="input-group">
+                  <label>Difficulty Level</label>
+                  <div class="difficulty-options">
+                    <label class="diff-radio">
+                      <input type="radio" name="difficulty" value="Easy" checked>
+                      <span class="diff-chip easy">Easy</span>
+                    </label>
+                    <label class="diff-radio">
+                      <input type="radio" name="difficulty" value="Medium">
+                      <span class="diff-chip medium">Medium</span>
+                    </label>
+                    <label class="diff-radio">
+                      <input type="radio" name="difficulty" value="Hard">
+                      <span class="diff-chip hard">Hard</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <!-- Number of Questions -->
+                  <div class="input-group flex-1">
+                    <label for="num-questions">Questions</label>
+                    <div class="input-wrapper">
+                      <i data-lucide="help-circle" class="field-icon"></i>
+                      <select id="num-questions" class="select-field select-with-icon">
+                        <option value="5" selected>5 Questions</option>
+                        <option value="10">10 Questions</option>
+                        <option value="15">15 Questions</option>
+                        <option value="20">20 Questions</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Language -->
+                  <div class="input-group flex-1">
+                    <label for="quiz-language">Language</label>
+                    <div class="input-wrapper">
+                      <i data-lucide="globe" class="field-icon"></i>
+                      <select id="quiz-language" class="select-field select-with-icon">
+                        <option value="English" selected>English</option>
+                        <option value="Spanish">Spanish</option>
+                        <option value="French">French</option>
+                        <option value="German">German</option>
+                        <option value="Hindi">Hindi</option>
+                        <option value="Japanese">Japanese</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Timer Toggle -->
+                <div class="toggle-group">
+                  <div class="toggle-info">
+                    <span class="toggle-label">Time Limit</span>
+                    <span class="toggle-description">Enable a countdown timer for each question</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="timer-toggle" checked>
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <!-- Quiz Generation Button -->
+                <button type="submit" id="generate-btn" class="btn primary-gradient-btn btn-full">
+                  <i data-lucide="wand-2"></i>
+                  <span>Generate Quiz with Gemini</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- Locked API Key Entry State -->
+            <div id="generator-locked-card" class="glass-card">
+              <div class="card-glow"></div>
+              <div class="auth-header">
+                <div class="auth-icon-wrapper">
+                  <i data-lucide="key-round" class="glow-icon"></i>
+                </div>
+                <h2>Activate AI Quiz Engine</h2>
+                <p>Enter your Google Gemini API Key below to start generating custom interactive quizzes on any topic.</p>
+              </div>
+              
+              <form id="dashboard-api-key-form">
+                <div class="input-group">
+                  <label for="dashboard-api-key-input">Gemini API Key</label>
+                  <div class="input-wrapper">
+                    <i data-lucide="key" class="field-icon"></i>
+                    <input type="password" id="dashboard-api-key-input" placeholder="AIzaSy..." required autocomplete="off">
+                    <button type="button" id="toggle-dashboard-key-visibility" class="inner-input-btn">
+                      <i data-lucide="eye"></i>
+                    </button>
+                  </div>
+                  <span class="input-hint">No key? Get a free key at <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studio <i data-lucide="external-link" style="display:inline-block; width:12px; height:12px; vertical-align:middle;"></i></a></span>
+                </div>
+                
+                <button type="submit" class="btn primary-gradient-btn btn-full">
+                  <i data-lucide="zap"></i>
+                  <span>Activate Engine</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Column 2: Stats & History -->
+          <div class="dashboard-column col-stats-history">
+            <!-- Stats Sub-card -->
+            <div class="glass-card stats-summary-card">
+              <div class="card-header">
+                <i data-lucide="bar-chart-3" class="header-icon"></i>
+                <h2>Stats Dashboard</h2>
+              </div>
+              
+              <div class="stats-grid">
+                <div class="stat-item">
+                  <div class="stat-icon purple"><i data-lucide="award"></i></div>
+                  <div class="stat-val" id="stats-total-quizzes">0</div>
+                  <div class="stat-lbl">Quizzes Taken</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-icon blue"><i data-lucide="percent"></i></div>
+                  <div class="stat-val" id="stats-avg-score">0%</div>
+                  <div class="stat-lbl">Average Score</div>
+                </div>
+                <div class="stat-item">
+                  <div class="stat-icon green"><i data-lucide="check-circle-2"></i></div>
+                  <div class="stat-val" id="stats-total-correct">0</div>
+                  <div class="stat-lbl">Correct Answers</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- History Sub-card -->
+            <div class="glass-card history-card flex-grow">
+              <div class="card-header header-with-actions">
+                <div class="header-title-wrapper">
+                  <i data-lucide="history" class="header-icon"></i>
+                  <h2>Quiz History</h2>
+                </div>
+                <button id="import-quiz-btn" class="text-btn icon-text-btn" title="Import Quiz JSON">
+                  <i data-lucide="upload"></i>
+                  <span>Import</span>
+                </button>
+              </div>
+
+              <!-- History list container -->
+              <div class="history-list-wrapper">
+                <div id="history-empty-state" class="empty-state">
+                  <i data-lucide="database-backup"></i>
+                  <p>No quizzes generated yet. Choose a topic and hit generate to start your journey!</p>
+                </div>
+                <div id="history-list" class="history-list hide">
+                  <!-- Dynamic items insert here -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SCREEN 3: GENERATION LOADING SKELETON SCREEN -->
+      <section id="screen-loading" class="app-screen">
+        <div class="loading-container glass-card">
+          <div class="loader-visual">
+            <div class="loader-orbit">
+              <div class="loader-planet"><i data-lucide="brain"></i></div>
+            </div>
+            <div class="loader-particles"></div>
+          </div>
+          <h2>Concocting Your Quiz...</h2>
+          <p id="loading-subtext">Consulting Gemini AI to write custom questions, options, and educational explanations.</p>
+          <div class="loading-bar-wrapper">
+            <div class="loading-bar-fill"></div>
+          </div>
+          <span class="loading-tip">Tip: Specific quiz topics generate much better questions!</span>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: ACTIVE QUIZ PLAY PLAYER -->
+      <section id="screen-quiz-player" class="app-screen">
+        <div class="quiz-player-container">
+          
+          <!-- Top progress and stats header -->
+          <div class="quiz-progress-bar-card glass-card">
+            <div class="progress-details">
+              <span id="quiz-title-display" class="quiz-display-title">History of Space Travel</span>
+              <div class="quiz-meta-info">
+                <span id="quiz-player-difficulty" class="meta-badge">Medium</span>
+                <span id="quiz-player-q-count" class="meta-badge">Question 1 of 5</span>
+              </div>
+            </div>
+            
+            <div class="progress-meters">
+              <!-- Visual Progress Bar -->
+              <div class="progress-bar-track">
+                <div id="progress-bar-indicator" class="progress-bar-fill" style="width: 20%;"></div>
+              </div>
+              
+              <!-- Timer (Active if toggle enabled) -->
+              <div id="quiz-timer-container" class="quiz-timer-bar">
+                <div class="timer-icon-text">
+                  <i data-lucide="timer"></i>
+                  <span id="timer-text">15s</span>
+                </div>
+                <div class="timer-track">
+                  <div id="timer-bar-fill" class="timer-fill" style="width: 100%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- The main question card -->
+          <div class="glass-card question-card">
+            <div class="question-header">
+              <span class="question-number-badge" id="question-index-badge">Q1</span>
+              <h3 id="question-text-display">Loading question...</h3>
+            </div>
+
+            <!-- Options Container -->
+            <div id="options-container" class="options-grid">
+              <!-- Dynamically populated choices -->
+              <button class="option-btn">
+                <span class="option-letter">A</span>
+                <span class="option-content">Option content loaded dynamically here</span>
+                <i data-lucide="circle" class="option-status-icon"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bottom navigation buttons -->
+          <div class="quiz-nav-row">
+            <button id="quiz-prev-btn" class="btn secondary-btn">
+              <i data-lucide="chevron-left"></i>
+              <span>Previous</span>
+            </button>
+
+            <!-- Show explanation toggle (optional/disabled during quiz, shown post-question if mode allows) -->
+            
+            <button id="quiz-next-btn" class="btn primary-btn">
+              <span>Next</span>
+              <i data-lucide="chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: RESULTS SCREEN -->
+      <section id="screen-results" class="app-screen">
+        <div class="results-container">
+          
+          <!-- Score Summary Card -->
+          <div class="glass-card results-summary-card">
+            <div class="card-glow"></div>
+            <div class="results-layout">
+              <div class="results-radial-wrapper">
+                <!-- SVG Radial Progress Ring -->
+                <svg class="radial-svg" viewBox="0 0 120 120">
+                  <circle class="ring-bg" cx="60" cy="60" r="50" stroke-width="8"></circle>
+                  <circle id="results-ring-progress" class="ring-fill" cx="60" cy="60" r="50" stroke-width="8" stroke-dasharray="314.15" stroke-dashoffset="314.15" transform="rotate(-90 60 60)"></circle>
+                </svg>
+                <div class="radial-text">
+                  <span id="results-score-percent">80%</span>
+                  <span id="results-score-fraction">4 / 5</span>
+                </div>
+              </div>
+              
+              <div class="results-verdict-wrapper">
+                <span class="verdict-overline">Quiz Completed</span>
+                <h2 id="results-headline">Outstanding Job!</h2>
+                <p id="results-description">You have demonstrated excellent knowledge in JavaScript Promises. Review the answers below to master the material.</p>
+                
+                <div class="action-buttons-row">
+                  <button id="results-retry-btn" class="btn secondary-btn">
+                    <i data-lucide="rotate-ccw"></i>
+                    <span>Retry Quiz</span>
+                  </button>
+                  <button id="results-home-btn" class="btn primary-btn">
+                    <i data-lucide="home"></i>
+                    <span>Dashboard</span>
+                  </button>
+                  <button id="results-export-btn" class="btn icon-btn" title="Export Quiz & Results as JSON">
+                    <i data-lucide="download"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Review Answers Title -->
+          <div class="section-title-row">
+            <h3>Detailed Review</h3>
+            <span>Click any question to see detailed Gemini explanation</span>
+          </div>
+
+          <!-- Review accordion container -->
+          <div id="results-review-container" class="review-accordion">
+            <!-- Dynamically populated review questions -->
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- API Key Setup Modal Dialog (for updates) -->
+  <div id="api-modal" class="modal-overlay hide">
+    <div class="modal-card glass-card">
+      <button id="close-api-modal" class="modal-close-btn">
+        <i data-lucide="x"></i>
+      </button>
+      <div class="modal-header">
+        <i data-lucide="key-round" class="modal-icon"></i>
+        <h3>Update Gemini API Key</h3>
+      </div>
+      <form id="api-modal-form">
+        <div class="input-group">
+          <label for="api-key-modal-input">Gemini API Key</label>
+          <div class="input-wrapper">
+            <i data-lucide="key" class="field-icon"></i>
+            <input type="password" id="api-key-modal-input" placeholder="AIzaSy..." required autocomplete="off">
+          </div>
+          <span class="input-hint">Get a free key from <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studio</a></span>
+        </div>
+        
+        <div class="modal-buttons">
+          <button type="button" id="clear-key-btn" class="btn danger-btn">Remove Key</button>
+          <button type="submit" class="btn primary-btn">Save Key</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hidden Import File Input -->
+  <input type="file" id="import-file-input" accept=".json" class="hide">
+
+  <script src="app.js"></script>
+</body>
+</html>
